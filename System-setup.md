@@ -49,7 +49,6 @@ Add repository for ROS framework to package manager
 sudo sh -c 'echo "deb http://packages.ros.org/ros/ubuntu $(lsb_release -sc) main" > /etc/apt/sources.list.d/ros-latest.list'
 sudo apt-key adv --keyserver hkp://ha.pool.sks-keyservers.net:80 --recv-key 421C365BD9FF1F717815A3895523BAEEB01FA116
 sudo apt -y update
-apt-cache search ros-kinetic
 ```
 
 Remove unneeded packages and services
@@ -68,10 +67,10 @@ sudo apt -y upgrade
 
 Install required packages for RaspBioloid
 ```
-sudo apt install -y ros-kinetic-desktop-full python-rosinstall python-rosinstall-generator python-wstool python-dev python-serial python-smbus python-jinja2 python-xmltodict python-psutil python-pip python-rpi.gpio build-essential git libusb-dev i2c-tools
+sudo apt install -y ros-kinetic-ros-base python-rosinstall python-rosinstall-generator python-wstool python-dev python-serial python-smbus python-jinja2 python-xmltodict python-psutil python-pip python-rpi.gpio build-essential git libusb-dev i2c-tools
 ```
 
-## ROS setup
+## ROS workspace setup
 ```
 sudo rosdep init
 rosdep update
@@ -79,25 +78,27 @@ echo "source /opt/ros/kinetic/setup.bash" >> ~/.bashrc
 source ~/.bashrc
 cd ~
 mkdir -p ros_bioloid/src
-cd ros_bioloid
+cd ~/ros_bioloid
+catkin_make
+cd src
+git clone --recurse-submodules -j4 git@github.com:roncapat/RaspBioloid.git
+cd ~/ros_bioloid
 catkin_make
 ```
 
 ## Peripheral setup
+Fix read/write permissions for USB2AX
 ```
 sudo adduser bioloid dialout
-echo "SUBSYSTEMS==\"usb\", ACTION==\"add\", ATTRS{idVendor}==\"06c2\", ATTRS{idProduct}==\"0033\", MODE=\"666"\" | sudo tee /etc/udev/rules.d/99-phidgets.rules
-echo "dtparam=i2c_arm=on" | sudo tee -a /boot/config.txt
 ```
 
-[Workaround proposed here](https://github.com/raspberrypi/firmware/issues/828)
+Fix read/write permissions for Phidgets Spatial 3/3/3 
 ```
-cd ~/ros_bioloid/src
-git clone --recurse-submodules -j4 git@github.com:roncapat/RaspBioloid.git
-cd RaspBioloid
-sudo cp i2c1-bcm2708.dtbo /boot/overlays
-echo "dtoverlay=i2c1-bcm2708" | sudo tee -a /boot/config.txt
+echo "SUBSYSTEMS==\"usb\", ACTION==\"add\", ATTRS{idVendor}==\"06c2\", ATTRS{idProduct}==\"0033\", MODE=\"666"\" | sudo tee /etc/udev/rules.d/99-phidgets.rules
 ```
+
+The UPS Pico Shield includes FSSD feature. FSSD stands for "File Safe ShutDown", and consists of a system daemon that monitors the power sources. If the battery runs out of charge, or the user presses the FSSD button, the rPi will safely shutdown.
+
 ```
 cd ~
 git clone git@github.com:modmypi/PiModules.git
@@ -107,6 +108,41 @@ cd ~/PiModules/code/python/upspico/picofssd
 sudo python setup.py install
 sudo systemctl enable picofssd.service
 sudo systemctl start picofssd.service
-```
+
+printf "
+i2c-dev
+i2c-bcm2708
+rtc-ds1307
+" | sudo tee /etc/modules
+
+printf "
+enable_uart=1
+dtparam=i2c_arm=on
+enable_uart=1
+dtoverlay=i2c1-bcm2708,i2c-rtc,ds1307
+" | sudo tee /boot/config.txt
 
 sudo reboot
+
+printf "
+echo ds1307 0x68 > /sys/class/i2c-adapter/i2c-1/new_device
+sleep 4; hwclock -s &
+exit 0
+" | sudo tee /etc/rc.local
+
+sudo apt-get -y remove fake-hwclock
+sudo update-rc.d -f fake-hwclock remove
+
+perl -0777 -i.bak -pe 's%if \[ -e /run/systemd/system \] ; then\n    exit 0\nfi%#if \[ -e /run/systemd/system \] ; then\n#    exit 0\n#fi\n%igs' /lib/udev/hwclock-set
+
+sudo hwclock -w
+sudo hwclock -r
+
+sudo reboot
+```
+
+At the time of writing, i2c does not works out-of-the-box; a workaround [proposed here](https://github.com/raspberrypi/firmware/issues/828) has done the trick for us. 
+We included a copy of the required overlay in this repo. A reboot is needed.
+```
+sudo cp ~/ros_bioloid/src/RaspBioloid/i2c1-bcm2708.dtbo /boot/overlays
+```
