@@ -26,6 +26,9 @@ Enable SSH access
 ```
 sudo /lib/systemd/systemd-sysv-install enable sshguard
 sudo /lib/systemd/systemd-sysv-install enable ssh
+ssh-keygen -t rsa -b 4096 -N "" -f ~/.ssh/id_rsa
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_rsa
 ```
 
 Get the local IP address
@@ -67,7 +70,7 @@ sudo apt -y upgrade
 
 Install required packages for RaspBioloid
 ```
-sudo apt install -y ros-kinetic-ros-base python-rosinstall python-rosinstall-generator python-wstool python-dev python-serial python-smbus python-jinja2 python-xmltodict python-psutil python-pip python-rpi.gpio build-essential git libusb-dev i2c-tools
+sudo apt install -y ros-kinetic-ros-base ros-kinetic-phidgets-imu ros-kinetic-dynamixel-sdk python-rosinstall python-rosinstall-generator python-wstool python-dev python-serial python-smbus python-jinja2 python-xmltodict python-psutil python-pip python-rpi.gpio build-essential git libusb-dev i2c-tools
 ```
 
 ## ROS workspace setup
@@ -81,9 +84,10 @@ mkdir -p ros_bioloid/src
 cd ~/ros_bioloid
 catkin_make
 cd src
-git clone --recurse-submodules -j4 git@github.com:roncapat/RaspBioloid.git
+git clone --recurse-submodules https://github.com/roncapat/RaspBioloid.git
 cd ~/ros_bioloid
-catkin_make
+export ROS_LANG_DISABLE=genlisp:gennodejs:geneus
+catkin_make -DCATKIN_BLACKLIST_PACKAGES="raspbioloid_gui" --force-cmake -j4
 ```
 
 ## Peripheral setup
@@ -101,7 +105,7 @@ The UPS Pico Shield includes FSSD feature. FSSD stands for "File Safe ShutDown",
 
 ```
 cd ~
-git clone git@github.com:modmypi/PiModules.git
+git clone https://github.com/modmypi/PiModules.git
 cd ~/PiModules/code/python/package
 sudo python setup.py install
 cd ~/PiModules/code/python/upspico/picofssd
@@ -120,9 +124,7 @@ enable_uart=1
 dtparam=i2c_arm=on
 enable_uart=1
 dtoverlay=i2c1-bcm2708,i2c-rtc,ds1307
-" | sudo tee /boot/config.txt
-
-sudo reboot
+" | sudo tee -a /boot/config.txt
 
 printf "
 echo ds1307 0x68 > /sys/class/i2c-adapter/i2c-1/new_device
@@ -133,12 +135,13 @@ exit 0
 sudo apt-get -y remove fake-hwclock
 sudo update-rc.d -f fake-hwclock remove
 
-perl -0777 -i.bak -pe 's%if \[ -e /run/systemd/system \] ; then\n    exit 0\nfi%#if \[ -e /run/systemd/system \] ; then\n#    exit 0\n#fi\n%igs' /lib/udev/hwclock-set
+sudo perl -0777 -i.bak -pe 's%if \[ -e /run/systemd/system \] ; then\n    exit 0\nfi%#if \[ -e /run/systemd/system \] ; then\n#    exit 0\n#fi\n%igs' /lib/udev/hwclock-set
+
+sudo reboot
 
 sudo hwclock -w
 sudo hwclock -r
 
-sudo reboot
 ```
 
 At the time of writing, i2c does not works out-of-the-box; a workaround [proposed here](https://github.com/raspberrypi/firmware/issues/828) has done the trick for us. 
