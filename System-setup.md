@@ -88,6 +88,7 @@ git clone --recurse-submodules https://github.com/roncapat/RaspBioloid.git
 cd ~/ros_bioloid
 export ROS_LANG_DISABLE=genlisp:gennodejs:geneus
 catkin_make -DCATKIN_BLACKLIST_PACKAGES="raspbioloid_gui" --force-cmake -j4
+rospack profile
 ```
 
 ## Peripheral setup
