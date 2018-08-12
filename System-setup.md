@@ -150,3 +150,16 @@ We included a copy of the required overlay in this repo. A reboot is needed.
 ```
 sudo cp ~/ros_bioloid/src/RaspBioloid/i2c1-bcm2708.dtbo /boot/overlays
 ```
+
+## Wireless hotspot setup
+In order to have a 0-wires setup, we need to create a WiFi network with the rPi acting as AP. 
+The robot will be then controlled on WiFi connection. 
+```
+nmcli radio wifi on
+nmcli con add type wifi ifname wlan0 con-name Bioloid autoconnect yes ssid Bioloid
+nmcli con modify Bioloid 802-11-wireless.mode ap 802-11-wireless.band bg ipv4.method shared
+nmcli con modify Bioloid wifi-sec.key-mgmt wpa-psk
+nmcli con modify Bioloid wifi-sec.psk "put_the_password_you_like_here"
+nmcli con modify Bioloid connection.autoconnect true
+nmcli con up Bioloid
+```
