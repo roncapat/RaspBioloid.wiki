@@ -1,3 +1,8 @@
+## Requirements
+* A 64 bit PC 
+* Ubuntu 16.04
+* A Wi-Fi USB dongle or integrated Wi-Fi modem
+
 ## Install Qt 5.11
 ```
 sudo apt install -y build-essential python python-pip libfontconfig1 mesa-common-dev libglu1-mesa-dev clang-6.0 libclang1-6.0 libclang-6.0-dev
