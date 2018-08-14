@@ -3,7 +3,14 @@
 * Ubuntu 16.04
 * A Wi-Fi USB dongle or integrated Wi-Fi modem
 
-## Install Qt 5.11
+## Qt 5.11 installation
+Qt is a cross-platform framework mainly targeted to GUI development.\
+Although Qt libraries are C++ only, an official Python binding, named PySide2, 
+has been released as a technical preview two months ago.\
+We're going to install the C++ core libraries anyway, as they serve as the underlying infrastructure
+for the binding itself.
+
+Run the following commands in a command shell:
 ```
 sudo apt install -y build-essential python python-pip libfontconfig1 mesa-common-dev libglu1-mesa-dev clang-6.0 libclang1-6.0 libclang-6.0-dev
 
@@ -12,7 +19,7 @@ chmod +x qt-opensource-linux-x64-5.11.1.run
 ./qt-opensource-linux-x64-5.11.1.run
 ```
 
-Please follow the installation Wizard. 
+Please follow the installation wizard.
 Choose your installation path carefully, and write it down for future steps. 
 In the components page, select "Qt 5.11.1/Desktop gcc", because we only need core libraries installation.
 
@@ -34,7 +41,10 @@ make
 sudo make install
 ```
 
-## Install ROS
+## ROS Kinetic installation
+We need the Robotic Operating System framework on this machine too, in order to see which data the robot
+publishes and make use of the services it offers on the network.
+ 
 Add repository for ROS framework to package manager
 ```
 sudo sh -c 'echo "deb http://packages.ros.org/ros/ubuntu $(lsb_release -sc) main" > /etc/apt/sources.list.d/ros-latest.list'
@@ -44,6 +54,8 @@ sudo apt install -y ros-kinetic-ros-base python-rosinstall python-rosinstall-gen
 ```
 
 ## ROS workspace setup
+We're going to compile and install the subpackages needed for communication (messages and services definitions) and for control purposes (the control panel).
+
 ```
 sudo rosdep init
 rosdep update
