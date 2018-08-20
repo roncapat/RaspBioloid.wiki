@@ -177,7 +177,7 @@ If the version is < 0.106 (if you used Ubuntu 16.04 as advertised, it should be 
 ```
 printf "
 [Shutdown Robot]
-Identity=unix-user:patrick
+Identity=unix-user:bioloid
 Action=org.freedesktop.login1.power-off;
 ResultAny=yes
 " | sudo tee /etc/polkit-1/localauthority/50-local.d/it.unige.dibris.bioloid.pkla
@@ -188,7 +188,7 @@ Otherwise, if you have a newer version:
 printf "
 polkit.addRule(function(action, subject) {
   if (action.id == "org.freedesktop.login1.power-off"){
-    if (subject.user == "patrick") {
+    if (subject.user == "bioloid") {
       return polkit.Result.YES;
     }
   }
