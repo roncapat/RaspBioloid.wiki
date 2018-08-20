@@ -196,3 +196,5 @@ polkit.addRule(function(action, subject) {
 " | sudo tee /usr/share/polkit-1/rules.d/it.unige.dibris.bioloid.rules
 
 ```
+
+then, you should reboot.
