@@ -1,5 +1,6 @@
 ## Requirements
 - Raspberry Pi 3 (or newer);
+- UPS Pico Shield HW 3.0 (or newer);
 - SD card (recommended Class 10 with at least 16 GB of space);
 - A PC running a Linux distro (recommended Ubuntu 16.04 or 18.04).
 
