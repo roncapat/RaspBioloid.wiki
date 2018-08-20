@@ -165,3 +165,34 @@ nmcli con modify Bioloid wifi-sec.psk "put_the_password_you_like_here"
 nmcli con modify Bioloid connection.autoconnect true
 nmcli con up Bioloid
 ```
+
+## PolicyKit authorizations
+By default, PolicyKit rules associated to the Logind daemon does not allow to shut down system in remote or "inactive" sessions without a password request. As the ROS node that manages the UPS Pico board needs to trigger FSSD, and could be launched remotely as part of a ROS launch configuration on a remote machine, we need to loosen a bit the authorization for shutdown.
+
+Check the PolicyKit version:
+```
+pkcheck --version
+```
+If the version is < 0.106 (if you used Ubuntu 16.04 as advertised, it should be the case):
+```
+printf "
+[Shutdown Robot]
+Identity=unix-user:patrick
+Action=org.freedesktop.login1.power-off;
+ResultAny=yes
+" | sudo tee /etc/polkit-1/localauthority/50-local.d/it.unige.dibris.bioloid.pkla
+```
+
+Otherwise, if you have a newer version:
+```
+printf "
+polkit.addRule(function(action, subject) {
+  if (action.id == "org.freedesktop.login1.power-off"){
+    if (subject.user == "patrick") {
+      return polkit.Result.YES;
+    }
+  }
+});
+" | sudo tee /usr/share/polkit-1/rules.d/it.unige.dibris.bioloid.rules
+
+```
