@@ -135,6 +135,22 @@ sleep 4; hwclock -s &
 exit 0
 " | sudo tee /etc/rc.local
 
+printf "
+[Unit]
+Description=Bioloid Pico rele' enabler during system uptime
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+ExecStart=/usr/sbin/i2cset -y 1 0x6B 0x0C 0x01
+ExecStop=/usr/sbin/i2cset -y 1 0x6B 0x0C 0x00
+
+[Install]
+WantedBy=multi-user.agent
+" | sudo tee /etc/systemd/system/pico-rele.service
+
+sudo systemctl enable pico-rele.service
+
 sudo apt-get -y remove fake-hwclock
 sudo update-rc.d -f fake-hwclock remove
 
