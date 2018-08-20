@@ -38,8 +38,10 @@ hostname -I
 
 Now you can move to any machine on your LAN and connect via SSH. It is recommended to assign the rPi a fixed IP address by adding a MAC rule to your network configuration. 
 ```
-echo the.rpi.ip.addr bioberry | sudo tee -a /etc/hosts 
-ssh bioloid@bioberry
+echo the.rpi.ip.addr bioberry | sudo tee -a /etc/hosts
+ssh-keygen -f "/home/patrick/.ssh/known_hosts" -R the.rpi.ip.addr
+ssh-keygen -f "/home/patrick/.ssh/known_hosts" -R bioberry
+ssh bioloid@bioberry -oHostKeyAlgorithms='ssh-rsa'
 ```
 
 Upgrade the firmware
