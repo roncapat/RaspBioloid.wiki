@@ -139,6 +139,7 @@ exit 0
 printf "
 [Unit]
 Description=Bioloid Pico rele' enabler during system uptime
+After=rc-local.service
 
 [Service]
 Type=oneshot
